@@ -1,0 +1,38 @@
+<h2>Select Tickets</h2>
+
+<div class="ticket-selectors">
+  @for (ticketType of event().ticketTypes; track ticketType.id) {
+    <div class="ticket-selector-row">
+      <div>
+        <p class="ticket-name">{{ ticketType.name }}</p>
+        <p class="ticket-price">
+          {{ ticketType.price === 0 ? 'Free' : '$' + ticketType.price }}
+        </p>
+        <p class="ticket-availability">{{ ticketType.available }} available</p>
+      </div>
+      <input
+        type="number"
+        min="0"
+        [max]="ticketType.available"
+        [value]="quantityFor(ticketType.id)"
+        (input)="onQuantityChange(ticketType, $any($event.target).value)"
+      />
+    </div>
+  }
+</div>
+
+<div class="booking-total">
+  <span>Total ({{ totalTickets() }} ticket{{ totalTickets() === 1 ? '' : 's' }})</span>
+  <span class="total-amount">${{ totalAmount() }}</span>
+</div>
+
+<div class="step-actions">
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="totalTickets() === 0"
+    (click)="onNext()"
+  >
+    Next
+  </button>
+</div>
