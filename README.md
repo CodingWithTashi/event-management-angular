@@ -1,59 +1,118 @@
-# EventManagementAngular
+# Event Management Platform
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.6.
+An Angular application for browsing events, booking tickets, and managing bookings, built with standalone components and a local `json-server` mock API.
 
-## Development server
+## Tech Stack
 
-To start a local development server, run:
+- Angular 22 (standalone components, no NgModules)
+- Angular signals for state management
+- Reactive Forms for the ticket booking flow
+- Plain SCSS, no UI framework
+- json-server as a local mock backend
 
-```bash
-ng serve
-```
+## Prerequisites
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js and npm
 
-## Code scaffolding
+## Getting Started
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Install dependencies:
 
 ```bash
-ng generate --help
+npm install
 ```
 
-## Building
+The app needs two processes running at the same time: the mock API and the Angular dev server.
 
-To build the project run:
+Start the mock API (serves `db.json` at `http://localhost:3000`):
 
 ```bash
-ng build
+npm run api
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+In a separate terminal, start the Angular dev server:
 
 ```bash
-ng test
+npm start
 ```
 
-## Running end-to-end tests
+Open `http://localhost:4200` in a browser. Both processes must stay running for the app to load or save data.
 
-For end-to-end (e2e) testing, run:
+## Features
 
-```bash
-ng e2e
+### Events Listing & Discovery
+
+- Card-based events list with title, date, location, price, and category
+- Search by event title
+- Filters for category, date range (upcoming, this week, this month), and price range (free, under $50, $50+)
+- Sort by date or price
+- Favorite/like toggle on each event card, persisted in `localStorage`
+- Event details page with full description, ticket types, and pricing
+
+### Ticket Booking
+
+A three-step booking flow with a step indicator, back/next navigation, and validation on each step:
+
+1. Select ticket type and quantity, with a live price total
+2. Attendee details form (name, email, phone per ticket) with validation
+3. Booking summary and confirmation, with a generated booking reference number
+
+### My Bookings
+
+- List of the current user's bookings with event name, date, ticket count, total amount, and status
+- Filter by upcoming or past events
+- Cancel an upcoming booking, with a confirmation dialog before cancelling
+
+### Theme Toggle
+
+- Light and dark mode, toggled from the header
+- Applies across the whole application using CSS custom properties
+- Preference persisted in `localStorage`
+
+### User Experience
+
+- Loading indicators while fetching data
+- Error messages on failed requests
+- Empty state messages (e.g. no events found, no bookings yet)
+- Toast notifications on booking cancellation
+- Responsive layout for desktop and mobile
+
+## Project Structure
+
+```
+src/app/
+  core/
+    models/       Event, TicketType, Booking, Attendee interfaces
+    services/     EventsService, BookingsService, ThemeService, ToastService
+    constants.ts  API base URL and current user id
+  shared/         Reusable UI: loading spinner, empty state, confirm dialog, toast
+  layout/
+    header/       Navigation and theme toggle
+  features/
+    events/       Events list, event card, event details
+    booking/       Booking flow and its three steps
+    bookings/      My Bookings list
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Mock API
 
-## Additional Resources
+The `db.json` file at the project root is the data source for `json-server`. It is rewritten in place whenever a booking is created, updated, or cancelled.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Method | Endpoint             | Description                          |
+| ------ | --------------------- | ------------------------------------- |
+| GET    | /events                | Fetch all events                      |
+| GET    | /events/:id            | Fetch a single event by id            |
+| GET    | /bookings?userId=...   | Fetch all bookings for a user         |
+| POST   | /bookings              | Create a new booking                  |
+| PATCH  | /bookings/:id          | Update a booking's status (cancel)    |
+
+There is no authentication in this project. A fixed user id (`user1`, see `src/app/core/constants.ts`) is used for all bookings.
+
+## Available Scripts
+
+| Command          | Description                                  |
+| ----------------- | --------------------------------------------- |
+| `npm start`        | Run the Angular dev server on port 4200       |
+| `npm run api`       | Run the json-server mock API on port 3000     |
+| `npm run build`     | Build the application for production          |
+| `npm test`          | Run unit tests                                |
