@@ -1,2 +1,66 @@
-<h2>Events</h2>
-<p>Event listing coming soon.</p>
+<div class="events-page">
+  <h2>Events</h2>
+
+  <div class="filters">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search events by title..."
+      [ngModel]="eventsService.searchText()"
+      (ngModelChange)="eventsService.searchText.set($event)"
+    />
+
+    <select
+      [ngModel]="eventsService.category()"
+      (ngModelChange)="eventsService.category.set($event)"
+    >
+      <option value="all">All Categories</option>
+      @for (cat of eventsService.categories(); track cat) {
+        <option [value]="cat">{{ cat }}</option>
+      }
+    </select>
+
+    <select
+      [ngModel]="eventsService.dateFilter()"
+      (ngModelChange)="eventsService.dateFilter.set($event)"
+    >
+      <option value="all">Any Date</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="this-week">This Week</option>
+      <option value="this-month">This Month</option>
+    </select>
+
+    <select
+      [ngModel]="eventsService.priceFilter()"
+      (ngModelChange)="eventsService.priceFilter.set($event)"
+    >
+      <option value="all">Any Price</option>
+      <option value="free">Free</option>
+      <option value="under-50">Under $50</option>
+      <option value="50-plus">$50+</option>
+    </select>
+
+    <select [ngModel]="eventsService.sortBy()" (ngModelChange)="eventsService.sortBy.set($event)">
+      <option value="date">Sort by Date</option>
+      <option value="price">Sort by Price</option>
+    </select>
+  </div>
+
+  @if (eventsService.loading()) {
+    <app-loading-spinner message="Loading events..." />
+  } @else if (eventsService.error()) {
+    <p class="error-message">{{ eventsService.error() }}</p>
+  } @else if (eventsService.filteredEvents().length === 0) {
+    <app-empty-state message="No events found." />
+  } @else {
+    <div class="event-grid">
+      @for (event of eventsService.filteredEvents(); track event.id) {
+        <app-event-card
+          [event]="event"
+          [isFavorite]="eventsService.isFavorite(event.id)"
+          (favoriteToggled)="onFavoriteToggled($event)"
+        />
+      }
+    </div>
+  }
+</div>

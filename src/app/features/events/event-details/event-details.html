@@ -1,2 +1,47 @@
-<h2>Event Details</h2>
-<p>Event details coming soon.</p>
+@if (eventsService.selectedEventLoading()) {
+  <app-loading-spinner message="Loading event..." />
+} @else if (eventsService.selectedEventError()) {
+  <p class="error-message">{{ eventsService.selectedEventError() }}</p>
+} @else if (eventsService.selectedEvent(); as event) {
+  <div class="event-details">
+    <img [src]="event.image" [alt]="event.title" class="event-details-image" />
+
+    <span class="event-category">{{ event.category }}</span>
+    <h2>{{ event.title }}</h2>
+
+    <p class="event-description">{{ event.description }}</p>
+
+    <dl class="event-info">
+      <div>
+        <dt>Date</dt>
+        <dd>{{ event.date | date: 'fullDate' }}</dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>{{ event.time }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ event.venue }}, {{ event.location }}</dd>
+      </div>
+      <div>
+        <dt>Organizer</dt>
+        <dd>{{ event.organizerName }}</dd>
+      </div>
+    </dl>
+
+    <h3>Tickets</h3>
+    <ul class="ticket-list">
+      @for (ticket of event.ticketTypes; track ticket.id) {
+        <li>
+          <span class="ticket-name">{{ ticket.name }}</span>
+          <span class="ticket-price">
+            {{ ticket.price === 0 ? 'Free' : '$' + ticket.price }}
+          </span>
+        </li>
+      }
+    </ul>
+
+    <a class="btn btn-primary" [routerLink]="['/events', event.id, 'book']">Book Tickets</a>
+  </div>
+}
