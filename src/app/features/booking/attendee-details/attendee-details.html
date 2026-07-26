@@ -1,0 +1,45 @@
+<h2>Attendee Details</h2>
+<p class="step-hint">Enter details for each ticket holder.</p>
+
+<div class="attendee-form">
+  @for (group of attendeeGroups; track $index) {
+    <div class="attendee-group" [formGroup]="group">
+      <h3>Attendee {{ $index + 1 }}</h3>
+
+      <label>
+        Name
+        <input type="text" formControlName="name" />
+      </label>
+      @if (group.get('name')?.invalid && group.get('name')?.touched) {
+        <span class="field-error">Name is required.</span>
+      }
+
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+      </label>
+      @if (group.get('email')?.touched && group.get('email')?.hasError('required')) {
+        <span class="field-error">Email is required.</span>
+      }
+      @if (group.get('email')?.touched && group.get('email')?.hasError('email')) {
+        <span class="field-error">Enter a valid email address.</span>
+      }
+
+      <label>
+        Phone
+        <input type="tel" formControlName="phone" placeholder="1234567890" />
+      </label>
+      @if (group.get('phone')?.touched && group.get('phone')?.hasError('required')) {
+        <span class="field-error">Phone is required.</span>
+      }
+      @if (group.get('phone')?.touched && group.get('phone')?.hasError('pattern')) {
+        <span class="field-error">Enter a 10-digit phone number.</span>
+      }
+    </div>
+  }
+</div>
+
+<div class="step-actions">
+  <button type="button" class="btn btn-secondary" (click)="onBack()">Back</button>
+  <button type="button" class="btn btn-primary" (click)="onNext()">Next</button>
+</div>

@@ -1,0 +1,51 @@
+.ticket-selectors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.ticket-selector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: 8px;
+
+  input {
+    width: 4.5rem;
+    padding: 0.4rem;
+    border: 1px solid var(--color-border, #e5e5e5);
+    border-radius: 6px;
+    background: var(--color-bg-elevated, #fff);
+    color: var(--color-text, #1a1a1a);
+    text-align: center;
+  }
+}
+
+.ticket-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ticket-price {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-muted, #666);
+}
+
+.ticket-availability {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #666);
+}
+
+.booking-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  padding: 0.85rem 1rem;
+  background: var(--color-bg-elevated, #fff);
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: 8px;
+}

@@ -1,0 +1,61 @@
+@if (bookingsService.confirmedBooking(); as booking) {
+  <div class="booking-success">
+    <h2>Booking Confirmed!</h2>
+    <p>Your reference number is:</p>
+    <p class="reference-number">{{ booking.referenceNumber }}</p>
+    <a class="btn btn-primary" routerLink="/my-bookings">View My Bookings</a>
+  </div>
+} @else {
+  <h2>Confirm Your Booking</h2>
+
+  <div class="booking-summary">
+    <h3>{{ event().title }}</h3>
+    <p class="summary-meta">
+      {{ event().date | date: 'mediumDate' }} · {{ event().time }} · {{ event().location }}
+    </p>
+
+    <ul class="summary-list">
+      @for (row of selectedTickets(); track row.ticketType.id) {
+        <li>
+          <span>{{ row.quantity }} × {{ row.ticketType.name }}</span>
+          <span>${{ row.quantity * row.ticketType.price }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="summary-total">
+      <span>Total</span>
+      <span>${{ totalAmount() }}</span>
+    </div>
+
+    <h3>Attendees</h3>
+    <ul class="summary-list">
+      @for (attendee of bookingsService.attendees(); track $index) {
+        <li>{{ attendee.name }} · {{ attendee.email }} · {{ attendee.phone }}</li>
+      }
+    </ul>
+  </div>
+
+  @if (bookingsService.submitError()) {
+    <p class="error-message">{{ bookingsService.submitError() }}</p>
+  }
+
+  <div class="step-actions">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="bookingsService.submitting()"
+      (click)="onBack()"
+    >
+      Back
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="bookingsService.submitting()"
+      (click)="onConfirm()"
+    >
+      {{ bookingsService.submitting() ? 'Booking...' : 'Confirm Booking' }}
+    </button>
+  </div>
+}
