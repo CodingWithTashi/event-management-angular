@@ -25,6 +25,10 @@ export class EventsService {
 
   favoriteIds = signal<string[]>(this.readFavorites());
 
+  selectedEvent = signal<Event | null>(null);
+  selectedEventLoading = signal(false);
+  selectedEventError = signal('');
+
   categories = computed(() => {
     const set = new Set(this.events().map((event) => event.category));
     return Array.from(set).sort();
@@ -65,6 +69,22 @@ export class EventsService {
       error: () => {
         this.error.set('Could not load events. Please try again.');
         this.loading.set(false);
+      },
+    });
+  }
+
+  loadEventById(id: string) {
+    this.selectedEventLoading.set(true);
+    this.selectedEventError.set('');
+    this.selectedEvent.set(null);
+    this.http.get<Event>(`${API_BASE_URL}/events/${id}`).subscribe({
+      next: (event) => {
+        this.selectedEvent.set(event);
+        this.selectedEventLoading.set(false);
+      },
+      error: () => {
+        this.selectedEventError.set('Could not load this event. Please try again.');
+        this.selectedEventLoading.set(false);
       },
     });
   }
