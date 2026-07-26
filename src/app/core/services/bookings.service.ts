@@ -1,9 +1,11 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Event } from '../models/event.model';
 import { Booking, BookingTicket } from '../models/booking.model';
 import { Attendee } from '../models/attendee.model';
 import { API_BASE_URL, CURRENT_USER_ID } from '../constants';
+
+export type BookingsFilter = 'upcoming' | 'past';
 
 @Injectable({ providedIn: 'root' })
 export class BookingsService {
@@ -16,6 +18,19 @@ export class BookingsService {
   submitting = signal(false);
   submitError = signal('');
   confirmedBooking = signal<Booking | null>(null);
+
+  bookings = signal<Booking[]>([]);
+  bookingsLoading = signal(false);
+  bookingsError = signal('');
+  bookingsFilter = signal<BookingsFilter>('upcoming');
+
+  filteredBookings = computed(() => {
+    const filter = this.bookingsFilter();
+    const todayStr = this.today();
+    return this.bookings().filter((booking) =>
+      filter === 'upcoming' ? booking.eventDate >= todayStr : booking.eventDate < todayStr,
+    );
+  });
 
   totalTickets(event: Event): number {
     return event.ticketTypes.reduce(
@@ -84,6 +99,43 @@ export class BookingsService {
         this.submitting.set(false);
       },
     });
+  }
+
+  loadBookings() {
+    this.bookingsLoading.set(true);
+    this.bookingsError.set('');
+    this.http
+      .get<Booking[]>(`${API_BASE_URL}/bookings?userId=${CURRENT_USER_ID}`)
+      .subscribe({
+        next: (bookings) => {
+          this.bookings.set(bookings);
+          this.bookingsLoading.set(false);
+        },
+        error: () => {
+          this.bookingsError.set('Could not load your bookings. Please try again.');
+          this.bookingsLoading.set(false);
+        },
+      });
+  }
+
+  isCancellable(booking: Booking): boolean {
+    return booking.status === 'confirmed' && booking.eventDate >= this.today();
+  }
+
+  cancelBooking(bookingId: string, onSuccess?: () => void) {
+    this.http
+      .patch<Booking>(`${API_BASE_URL}/bookings/${bookingId}`, { status: 'cancelled' })
+      .subscribe({
+        next: (updated) => {
+          this.bookings.update((list) =>
+            list.map((booking) => (booking.id === bookingId ? updated : booking)),
+          );
+          onSuccess?.();
+        },
+        error: () => {
+          this.bookingsError.set('Could not cancel this booking. Please try again.');
+        },
+      });
   }
 
   private today(): string {

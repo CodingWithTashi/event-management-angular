@@ -1,2 +1,66 @@
-<h2>My Bookings</h2>
-<p>Your bookings will show up here.</p>
+<div class="bookings-page">
+  <h2>My Bookings</h2>
+
+  <div class="filter-tabs">
+    <button
+      type="button"
+      class="filter-tab"
+      [class.active]="bookingsService.bookingsFilter() === 'upcoming'"
+      (click)="bookingsService.bookingsFilter.set('upcoming')"
+    >
+      Upcoming
+    </button>
+    <button
+      type="button"
+      class="filter-tab"
+      [class.active]="bookingsService.bookingsFilter() === 'past'"
+      (click)="bookingsService.bookingsFilter.set('past')"
+    >
+      Past
+    </button>
+  </div>
+
+  @if (bookingsService.bookingsLoading()) {
+    <app-loading-spinner message="Loading your bookings..." />
+  } @else if (bookingsService.bookingsError()) {
+    <p class="error-message">{{ bookingsService.bookingsError() }}</p>
+  } @else if (bookingsService.filteredBookings().length === 0) {
+    <app-empty-state message="No bookings yet." />
+  } @else {
+    <div class="booking-list">
+      @for (booking of bookingsService.filteredBookings(); track booking.id) {
+        <div class="booking-row">
+          <div class="booking-main">
+            <h3>{{ booking.eventTitle }}</h3>
+            <p class="booking-meta">
+              {{ booking.eventDate | date: 'mediumDate' }} ·
+              {{ totalQuantity(booking) }} ticket{{ totalQuantity(booking) === 1 ? '' : 's' }} ·
+              ${{ booking.totalAmount }}
+            </p>
+          </div>
+          <div class="booking-status-actions">
+            <span class="status-badge" [class.status-cancelled]="booking.status === 'cancelled'">
+              {{ booking.status }}
+            </span>
+            @if (bookingsService.isCancellable(booking)) {
+              <button type="button" class="btn btn-secondary" (click)="onCancelClick(booking)">
+                Cancel
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (bookingPendingCancel(); as booking) {
+  <app-confirm-dialog
+    title="Cancel booking?"
+    [message]="'This will cancel your booking for ' + booking.eventTitle + '.'"
+    confirmText="Yes, cancel"
+    cancelText="No, keep it"
+    (confirmed)="onCancelConfirmed()"
+    (cancelled)="onCancelDismissed()"
+  />
+}
